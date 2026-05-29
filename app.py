@@ -20,7 +20,7 @@ st.markdown("""
     div[data-testid="stMetricValue"] { color: #2563EB; }
     .warning-box { background-color: #FFF7ED; border-left: 5px solid #EA580C; padding: 15px; border-radius: 5px; color: #9A3412; }
     </style>
-""", unsafe_index=True)
+""", unsafe_allow_html=True)  # <-- 에러가 발생했던 옵션을 올바르게 수정했습니다.
 
 # 2. 사이드바 - 파일 업로드 및 설정
 st.sidebar.title("🛠️ 대시보드 설정")
@@ -93,7 +93,6 @@ if uploaded_file is not None:
         with m_col3:
             st.metric(label="💯 평균 점수", value=f"{avg_score:.1f} 점")
         with m_col4:
-            # 미제출자가 있을 경우 주황색 경고 느낌을 주기 위해 가독성 확보
             st.metric(label="⚠️ 미제출 수", value=f"{unsubmitted_students} 명")
             
         st.markdown("---")
@@ -116,71 +115,4 @@ if uploaded_file is not None:
                 x='모둠', 
                 y='평균점수',
                 text_auto='.1f',
-                title="모둠별 활동 평균 점수",
-                labels={'평균점수': '평균 점수 (점)', '모둠': '모둠 명'},
-                color_discrete_sequence=['#2563EB'] # 메인 블루
-            )
-            fig.update_layout(plot_bgcolor='rgba(0,0,0,0)', paper_bgcolor='rgba(0,0,0,0)')
-            st.plotly_chart(fig, use_container_width=True)
-            
-        with list_col:
-            st.subheader("🚨 집중 피드백 대상자 명단")
-            
-            # 미제출 학생 필터링
-            unsubmitted_list = filtered_df[filtered_df['제출여부'] == '미제출'][['반', '모둠', '학번', '이름']]
-            
-            if not unsubmitted_list.empty:
-                st.markdown(
-                    f"<div class='warning-box'><strong>미제출 학생이 {len(unsubmitted_list)}명 있습니다.</strong><br>수업 후 즉시 확인 및 독려가 필요합니다.</div>", 
-                    unsafe_allow_html=True
-                )
-                st.dataframe(unsubmitted_list, use_container_width=True, hide_index=True)
-            else:
-                st.success("🎉 모든 학생이 과제를 제출했습니다!")
-                
-            # 추가로 보완이 필요한 학생 (예: 점수가 60점 미만인 학생)
-            low_score_list = filtered_df[(filtered_df['제출여부'] == '제출') & (filtered_df['점수'] < 60)][['반', '모둠', '학번', '이름', '점수']]
-            if not low_score_list.empty:
-                st.markdown("💡 **추가 피드백 필요 대상 (60점 미만)**")
-                st.dataframe(low_score_list, use_container_width=True, hide_index=True)
-
-        st.markdown("---")
-        
-        # 7. 회의용 요약 기능 (User Journey 5단계)
-        st.subheader("📝 교과협의회 및 회의용 요약 브리핑")
-        
-        # 동적 요약 텍스트 생성
-        summary_text = f"""[수업 활동 점검 브리핑]
-- 대상 학급: {selected_class if selected_class != '전체' else '전체 학급'}, {selected_team if selected_team != '전체' else '전체 모둠'}
-- 총 제출률은 {submission_rate:.1f}% 이며, 평균 점수는 {avg_score:.1f}점입니다.
-- 현재 미제출 학생은 총 {unsubmitted_students}명입니다.
-- 모둠별 분석 결과, 가장 보완이 필요한 모둠에 대한 확인 및 미제출자 중심의 방과 후 피드백을 진행할 예정입니다."""
-
-        st.text_area("아래 내용을 복사하여 회의록이나 보고서에 활용하세요.", value=summary_text, height=150)
-        
-        if st.button("💾 요약본 텍스트 다운로드"):
-            st.download_button(
-                label="클릭하여 파일 다운로드",
-                data=summary_text,
-                file_name=f"수업활동_요약_{selected_class}.txt",
-                mime="text/plain"
-            )
-
-else:
-    # 최초 접속 시 안내 화면 (Clean UI)
-    st.info("👋 안녕하세요, 선생님! 좌측 사이드바에서 학생들의 활동 결과 CSV 파일을 업로드해 주세요.")
-    
-    # 샘플 데이터 가이드 다운로드 제공 가능 영역
-    st.markdown("""
-        ### 📋 올바른 CSV 예시 형태
-        파일을 업로드하기 전, 아래와 같은 열 구조를 가지고 있는지 확인해 주세요.
-    """)
-    sample_data = pd.DataFrame({
-        '학번': [10101, 10102, 10103],
-        '이름': ['홍길동', '김철수', '이영희'],
-        '반': ['1반', '1반', '1반'],
-        '모둠': ['1모둠', '1모둠', '2모둠'],
-        '점수': [85, None, 92],
-        '제출여부': ['제출', '미제출', '제출']
-    })
-    st.table(sample_data)
+                title="모둠별
